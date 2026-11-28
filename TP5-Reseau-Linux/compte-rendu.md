@@ -35,13 +35,15 @@ cat /etc/resolv.conf
 | Passerelle | `192.168.216.2` (routeur NAT de VMware) |
 | DNS | `192.168.216.2` |
 
-![Configuration initiale](captures/00-config-initiale.png)
+![Configuration initiale](captures/01-config-initiale.png)
 
 **Sauvegarde du profil avant modification :**
 ```bash
 nmcli connection show ens160 > /root/backup-ens160.txt
 cp /etc/NetworkManager/system-connections/ens160.nmconnection /root/
 ```
+
+![Sauvegarde](captures/01b-sauvegarde-config.png)
 
 ---
 
@@ -55,7 +57,9 @@ cp /etc/NetworkManager/system-connections/ens160.nmconnection /root/
 ip a        # équivalent de : ip addr show
 ```
 
-![ip a](captures/01-ip-a.png)
+![ip a](captures/00-nom-interface.png)
+
+![Analyse de la sortie](captures/00b-explication-interface.png)
 
 **Lecture de la sortie :**
 
@@ -146,8 +150,7 @@ ip route show
 ping -c 3 8.8.8.8
 ```
 
-![route add](captures/06-route-add.png)
-![route show + ping](captures/07-route-show.png)
+![route add + show + ping](captures/06-route-add-show.png)
 
 **Observations :**
 - **Aucune erreur** : la route DHCP existante a une métrique de `100`, alors que la nouvelle route a une métrique de `0` par défaut. Les métriques étant différentes, le noyau accepte les deux. Le message `RTNETLINK answers: File exists` n'apparaît que si la métrique est identique.
@@ -160,6 +163,8 @@ ping -c 3 8.8.8.8
 ```bash
 ip route del default via 192.168.216.133
 ```
+
+![Restauration](captures/07-restauration-atelier1.png)
 
 ---
 
@@ -184,8 +189,6 @@ Dans ce TP, le profil et le device s'appellent tous les deux `ens160`, mais ce s
 nmcli device status
 ```
 
-![device status](captures/08-nmcli-device-status.png)
-
 - `ens160` est `connected` avec le profil `ens160`.
 - `lo` est `connected (externally)` : l'interface fonctionne, mais elle est configurée en dehors de NetworkManager, par le noyau.
 
@@ -200,8 +203,8 @@ ping -c 3 8.8.8.8
 nmcli device connect ens160
 ```
 
-![disconnect](captures/09-nmcli-disconnect.png)
-![connect](captures/10-nmcli-connect.png)
+![device status + disconnect](captures/08-nmcli-device-status-disconnect.png)
+![connect](captures/09-nmcli-connect.png)
 
 **Comparaison importante :**
 
@@ -219,7 +222,7 @@ nmcli device connect ens160
 nmcli connection show
 ```
 
-![connection show](captures/11-nmcli-connection-show.png)
+![connection show](captures/10-nmcli-connection-show.png)
 
 ### 2.5 et 2.6 Passer le profil en IP statique
 
@@ -228,7 +231,8 @@ nmcli connection modify ens160 ipv4.addresses 192.168.1.100/24 ipv4.gateway 192.
 nmcli connection show ens160 | grep ipv4
 ```
 
-![modify](captures/12-nmcli-modify.png)
+![modify](captures/11-nmcli-modify.png)
+![vérification](captures/12-nmcli-modify-verif.png)
 
 > ⚠️ **`modify` enregistre le profil sans l'appliquer.** Tant que le profil n'est pas réactivé, `ip a` affiche toujours l'ancienne IP.
 
@@ -305,8 +309,7 @@ nmcli connection add type ethernet con-name "ens160-dhcp" ifname ens160 ipv4.met
 nmcli connection show
 ```
 
-![add](captures/18-connection-add.png)
-![trois profils](captures/19-trois-profils.png)
+![add + trois profils](captures/18-connection-add-trois-profils.png)
 
 | Option | Rôle |
 |---|---|
@@ -325,9 +328,9 @@ nmcli connection down ens160-dhcp
 nmcli device status
 ```
 
-![up static](captures/20-up-static.png)
-![up dhcp](captures/21-up-dhcp.png)
-![down](captures/22-down.png)
+![up static](captures/19-up-static.png)
+![up dhcp](captures/20-up-dhcp.png)
+![down](captures/21-down.png)
 
 **Observations :**
 1. **Un seul profil actif par device** : activer un profil désactive automatiquement le précédent.
@@ -363,8 +366,10 @@ nmcli connection show ens160-static | grep ipv4.dns     # 9.9.9.9,1.1.1.1
 grep dns /etc/NetworkManager/system-connections/ens160-static.nmconnection   # dns=9.9.9.9;1.1.1.1;
 ```
 
-![nmtui activate](captures/23-nmtui-activate.png)
-![nmtui dns](captures/24-nmtui-dns.png)
+![nmtui activate dhcp](captures/23-nmtui-activate-dhcp.png)
+![vérification nmcli](captures/22-nmtui-activate-verify.png)
+![nmtui réactivation](captures/24-nmtui-reactive.png)
+![nmcli modify dns](captures/22b-nmcli-modify-dns.jpeg)
 
 ---
 
@@ -428,7 +433,7 @@ method=auto
 ```
 
 ![nmconnection static](captures/27-nmconnection-static.png)
-![nmconnection ens160](captures/28-nmconnection-ens160.png)
+![nmconnection dhcp + ens160](captures/28-nmconnection-dhcp-ens160.png)
 
 | Section | Contenu |
 |---|---|
@@ -479,8 +484,7 @@ ping -c 3 serveur-test.local
 getent hosts serveur-test.local
 ```
 
-![/etc/hosts](captures/31-etc-hosts.png)
-![ping hosts](captures/32-ping-hosts.png)
+![/etc/hosts + ping](captures/31-etc-hosts-ping.png)
 
 **Observations :**
 - `PING serveur-test.local (192.168.1.200)` : le nom a été **traduit localement**, sans passer par un serveur DNS.
@@ -499,8 +503,6 @@ nmcli connection up ens160
 nmcli connection show
 ls /etc/NetworkManager/system-connections/
 ```
-
-![nettoyage](captures/33-nettoyage.png)
 
 Supprimer un profil avec nmcli supprime aussi son fichier `.nmconnection`.
 
