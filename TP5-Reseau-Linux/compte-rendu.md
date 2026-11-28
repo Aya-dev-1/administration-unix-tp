@@ -518,56 +518,5 @@ Supprimer un profil avec nmcli supprime aussi son fichier `.nmconnection`.
 | Fichiers `.nmconnection` | NetworkManager (stockage) | ✅ | Édition directe, puis rechargement de NM |
 
 Sous RHEL 9, la configuration réseau **durable** passe par NetworkManager. `ip` reste indispensable pour **observer** l'état réel du noyau (adresses, routes) et pour faire des essais temporaires.
-
----
-
-## 📌 Fiche de révision (contrôles)
-
-### Commandes essentielles
-
-```bash
-# --- ip (temporaire) ---
-ip a                                   # adresses
-ip a show ens160                       # une seule interface
-ip link set ens160 down|up             # couper / activer le lien
-ip addr add 192.168.1.200/24 dev ens160
-ip addr del 192.168.1.200/24 dev ens160
-ip route show                          # table de routage
-ip route add default via <gw>
-ip route del default via <gw>
-ip route replace default via <gw>
-
-# --- nmcli (persistant) ---
-nmcli device status                    # devices
-nmcli device disconnect|connect ens160
-nmcli connection show                  # profils
-nmcli connection show <profil>         # détails d'un profil
-nmcli connection modify <profil> ipv4.addresses X/24 ipv4.gateway Y ipv4.dns Z ipv4.method manual
-nmcli connection modify <profil> ipv4.method auto
-nmcli connection modify <profil> -ipv4.addresses X/24     # retirer une valeur
-nmcli connection add type ethernet con-name <nom> ifname ens160 ...
-nmcli connection up|down <profil>
-nmcli connection delete <profil>
-nmcli connection reload                # relire les fichiers
-nmcli networking off|on
-
-# --- système ---
-hostnamectl set-hostname <nom>
-systemctl restart NetworkManager
-getent hosts <nom>
-```
-
-### Questions de contrôle probables
-
-1. **Différence entre `ip` et `nmcli` ?** `ip` agit sur le noyau et n'est pas persistant ; `nmcli` gère des profils enregistrés sur disque, donc persistants.
-2. **Différence entre device et connexion ?** Le device est le matériel ; la connexion est une configuration logicielle. Un device peut avoir plusieurs connexions, mais une seule est active à la fois.
-3. **Pourquoi `nmcli connection modify` ne change rien tout de suite ?** Il modifie seulement le profil enregistré. Il faut faire `nmcli connection up <profil>` pour l'appliquer.
-4. **Pourquoi deux IP après un passage de manual à auto ?** Parce que `ipv4.addresses` n'est pas vidé. Il faut le retirer avec `-ipv4.addresses` et vider `ipv4.gateway` et `ipv4.dns`.
-5. **Différence entre `ip link set down` et `nmcli device disconnect` ?** Le premier coupe le lien matériel (l'IP reste affichée) ; le second désactive le profil (le lien reste `UP` mais l'IP est retirée).
-6. **Comment le noyau choisit-il entre deux routes par défaut ?** Il prend celle qui a la **métrique la plus faible**.
-7. **Où sont stockés les profils ?** Dans `/etc/NetworkManager/system-connections/*.nmconnection`, accessibles à root uniquement.
-8. **Pourquoi ne pas éditer `/etc/resolv.conf` à la main ?** Parce que NetworkManager le régénère. Il faut modifier `ipv4.dns` du profil.
-9. **Différence entre `hostname` et `hostnamectl set-hostname` ?** Le premier est temporaire ; le second est permanent et écrit dans `/etc/hostname`.
-10. **Rôle de `/etc/hosts` ?** Résolution locale nom → IP, consultée avant le DNS (`/etc/nsswitch.conf`).
 11. **Que signifie `dynamic` dans `ip a` ?** L'adresse vient du DHCP et a un bail limité (`valid_lft`).
 12. **Que se passe-t-il après `nmcli connection down` sur un profil ?** NM peut réactiver automatiquement un autre profil si celui-ci a `autoconnect: yes`.
