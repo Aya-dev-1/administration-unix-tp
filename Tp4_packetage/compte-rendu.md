@@ -1,9 +1,5 @@
 # TP4 : Gestion des paquetages sous Linux
 
-Environnement : RHEL 9 (VMware Workstation), utilisateur `aya`.
-
-> Les mentions **À COMPLÉTER** sont des valeurs à recopier depuis la capture correspondante.
-
 ## Atelier 1 : Gestion de paquetages avec rpm
 
 `rpm` manipule directement les fichiers `.rpm` et la base des paquetages installés, mais il ne résout pas les dépendances.
