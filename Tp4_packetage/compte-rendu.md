@@ -15,28 +15,28 @@ Commandes : `rpm -qa` et `rpm -qa | wc -l`
 ### 1.2 et 1.3 Paquetage binutils : informations et fichiers
 Commandes : `rpm -q binutils`, `rpm -qi binutils` et `rpm -ql binutils`
 
-`-i` affiche les informations (version, éditeur, date d'installation, description) et `-l` liste les fichiers installés par le paquetage. binutils est installé : **À COMPLÉTER** (version).
+`-i` affiche les informations (version, éditeur, date d'installation, description) et `-l` liste les fichiers installés par le paquetage. binutils est installé : 2.35.2
 
 ![informations et fichiers de binutils](03-informations-fichier-binutils.png)
 
 ### 1.4 Paquetage d'origine de /etc/services
 Commande : `rpm -qf /etc/services`
 
-`-f` retrouve le paquetage auquel appartient un fichier. Réponse : **À COMPLÉTER**.
+`-f` retrouve le paquetage auquel appartient un fichier. Réponse : setup-2.13.7-10.el9.noarch
 
 ![paquetage de /etc/services](04-paquetage-services.png)
 
 ### 1.5 Fichiers modifiés de nfs-utils et pam
 Commande : `rpm -V nfs-utils pam`
 
-`-V` compare les fichiers installés aux métadonnées d'origine. Chaque ligne indique le type de différence : `S` (taille), `5` (somme MD5, donc contenu modifié), `T` (date), `U`/`G` (propriétaire/groupe), `M` (permissions), `c` (fichier de configuration). Fichiers modifiés et nature des différences : **À COMPLÉTER**.
+`-V` compare les fichiers installés aux métadonnées d'origine. Chaque ligne indique le type de différence : `S` (taille), `5` (somme MD5, donc contenu modifié), `T` (date), `U`/`G` (propriétaire/groupe), `M` (permissions), `c` (fichier de configuration). Fichiers modifiés et nature des différences : **capture - le paquetage de /etc/services (rpm -qf /etc/services)**.
 
 ![vérification nfs-utils et pam](05-verification-nfs-pam.png)
 
 ### 1.6 Téléchargement de zsh et fichiers de configuration
 Commandes : `wget https://rpmfind.net/linux/centos-stream/10-stream/BaseOS/x86_64/os/Packages/zsh-5.9-14.el10.x86_64.rpm` puis `rpm -qpc zsh-5.9-14.el10.x86_64.rpm`
 
-`-p` interroge le fichier `.rpm` sans l'installer et `-c` liste ses fichiers de configuration. Fichiers de configuration : **À COMPLÉTER**.
+`-p` interroge le fichier `.rpm` sans l'installer et `-c` liste ses fichiers de configuration. Fichiers de configuration : **capture**.
 
 ![fichiers de configuration de zsh](06-fichiers-configuration-zsh.png)
 
@@ -121,7 +121,7 @@ Commande : `sudo dnf update`
 ### 2.6 Historique et annulation d'une transaction
 Commandes : `dnf history`, `dnf history info <ID>` et `sudo dnf history undo <ID>`
 
-`<ID>` est le numéro de la transaction qui a installé wireshark (**À COMPLÉTER**). `info` détaille la transaction (date, paquetages ajoutés) et `undo` l'annule, ce qui désinstalle wireshark et ses dépendances.
+`<ID>` est le numéro de la transaction qui a installé wireshark (**capture**). `info` détaille la transaction (date, paquetages ajoutés) et `undo` l'annule, ce qui désinstalle wireshark et ses dépendances.
 
 ![historique dnf](18-historique-annulation-wireshark.png)
 ![annulation de la transaction](18-annulation-wireshark.png)
@@ -136,7 +136,7 @@ zsh est disponible mais pas installé : version 5.8, release 9.el9, architecture
 ### 2.8 Paquetage fournissant /usr/share/magic
 Commande : `dnf provides /usr/share/magic`
 
-Recherche dans les dépôts le paquetage qui fournit un fichier donné. Réponse : **À COMPLÉTER**.
+Recherche dans les dépôts le paquetage qui fournit un fichier donné. Réponse : **capture**.
 
 ![paquetage de /usr/share/magic](20-paquet-fournissant-usr-share-magic.png)
 ![suite](suite-20-paquet-fournissant-usr-share-magic.png)
