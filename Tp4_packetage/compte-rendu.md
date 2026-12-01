@@ -7,7 +7,7 @@
 ### 1.1 Liste des paquetages installés
 Commandes : `rpm -qa` et `rpm -qa | wc -l`
 
-`-q` interroge la base RPM et `-a` désigne tous les paquetages. Nombre de paquetages installés : **À COMPLÉTER**.
+`-q` interroge la base RPM et `-a` désigne tous les paquetages. Nombre de paquetages installés : 1209
 
 ![liste des paquetages](01-liste-paquetages.png)
 ![nombre de paquetages](02-liste-paquetages.png)
